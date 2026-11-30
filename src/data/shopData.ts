@@ -6,11 +6,16 @@ export type SceneStopId =
   | 'waiting'
   | 'table';
 
+export type TeaMood = 'bright' | 'warm' | 'toasty' | 'floral';
+export type CaffeineTier = 'none' | 'light' | 'full';
+
 export interface AppleTeaBlend {
   id: string;
   name: string;
   nameHe: string;
   category: 'Herbal' | 'White' | 'Green' | 'Oolong' | 'Black';
+  mood: TeaMood;
+  caffeineTier: CaffeineTier;
   base: string;
   caffeine: string;
   tempC: number;
@@ -26,9 +31,11 @@ export interface AppleTeaBlend {
 export const APPLE_TEAS: AppleTeaBlend[] = [
   {
     id: 'green-verbena',
-    name: 'Green Apple + Verbena',
+    name: 'Green Apple & Verbena',
     nameHe: 'תפוח ירוק ולואיזה',
     category: 'Herbal',
+    mood: 'bright',
+    caffeineTier: 'none',
     base: 'Caffeine-free herbal tisane (dried Granny Smith apple & fresh Tel Aviv lemon verbena)',
     caffeine: 'Caffeine-free',
     tempC: 100,
@@ -42,9 +49,11 @@ export const APPLE_TEAS: AppleTeaBlend[] = [
   },
   {
     id: 'baked-cinnamon',
-    name: 'Baked Apple + Ceylon Cinnamon',
+    name: 'Cinnamon Baked Apple',
     nameHe: 'תפוח אפוי וקינמון ציילוני',
     category: 'Herbal',
+    mood: 'warm',
+    caffeineTier: 'none',
     base: 'Honeybush & red rooibos with oven-caramelized orchard apple & Ceylon bark',
     caffeine: 'Caffeine-free',
     tempC: 100,
@@ -58,9 +67,11 @@ export const APPLE_TEAS: AppleTeaBlend[] = [
   },
   {
     id: 'smoked-black',
-    name: 'Smoked Apple + Black Tea',
+    name: 'Smoked Apple & Black Tea',
     nameHe: 'תפוח מעושן ותה שחור',
     category: 'Black',
+    mood: 'toasty',
+    caffeineTier: 'full',
     base: 'Malty Yunnan black tea blended with applewood-smoked dried apple slices',
     caffeine: 'Medium–high caffeine',
     tempC: 95,
@@ -74,65 +85,73 @@ export const APPLE_TEAS: AppleTeaBlend[] = [
   },
   {
     id: 'pink-white',
-    name: 'Pink Lady + White Peony',
+    name: 'Blush Apple & White Peony',
     nameHe: 'פינק ליידי ותה לבן',
     category: 'White',
+    mood: 'floral',
+    caffeineTier: 'light',
     base: 'Pai Mu Tan white tea leaves, crisp Pink Lady apple slices & elderflower',
     caffeine: 'Low caffeine',
     tempC: 85,
     steepMin: '3 min',
     notes: 'Silky, floral, delicately sweet orchard note; shines beautifully on a second steep.',
     visibleIngredients: 'Silvery-sage whole white peony buds, blush-edged Pink Lady slices & tiny cream blossoms',
-    cupPriceNis: 28,
-    potPriceNis: 48,
+    cupPriceNis: 26,
+    potPriceNis: 46,
     boxPriceNis: 58,
     labelTint: '#9b645c',
   },
   {
     id: 'cardamom-oolong',
-    name: 'Orchard Apple + Cardamom Oolong',
+    name: 'Cardamom Apple Oolong',
     nameHe: 'תפוח והל על אולונג',
     category: 'Oolong',
+    mood: 'warm',
+    caffeineTier: 'full',
     base: 'Lightly roasted Taiwanese oolong, sweet orchard apple & crushed green cardamom',
     caffeine: 'Medium caffeine',
     tempC: 85,
     steepMin: '3.5 min',
     notes: 'Aromatic Tel Aviv green cardamom meeting buttery roasted oolong and crisp apple.',
     visibleIngredients: 'Rolled dark-jade oolong pearls, sun-dried sweet apple pieces & cracked green cardamom pods',
-    cupPriceNis: 28,
-    potPriceNis: 48,
-    boxPriceNis: 60,
+    cupPriceNis: 26,
+    potPriceNis: 46,
+    boxPriceNis: 58,
     labelTint: '#3e5237',
   },
   {
     id: 'wild-sage',
-    name: 'Wild Apple + Galilee Sage',
+    name: 'Golden Chamomile & Sage Apple',
     nameHe: 'תפוח בר, קמומיל ומרווה',
     category: 'Herbal',
+    mood: 'floral',
+    caffeineTier: 'none',
     base: 'Tart wild crabapple, whole golden chamomile flowers & silvery Galilee sage leaf',
     caffeine: 'Caffeine-free',
     tempC: 100,
     steepMin: '5 min',
     notes: 'Earthy, soothing, unmistakably local—blended for a slow late afternoon.',
     visibleIngredients: 'Velvety silvery Galilee sage leaves, whole golden chamomile blossoms & tart wild apple bits',
-    cupPriceNis: 24,
-    potPriceNis: 42,
+    cupPriceNis: 28,
+    potPriceNis: 48,
     boxPriceNis: 60,
     labelTint: '#596b59',
   },
   {
     id: 'caramel-genmaicha',
-    name: 'Toasted Apple + Genmaicha',
+    name: 'Toasted Rice & Sencha Apple',
     nameHe: 'תפוח קלוי וגנמאיצ׳ה',
     category: 'Green',
+    mood: 'toasty',
+    caffeineTier: 'light',
     base: 'Japanese sencha green tea, toasted popped brown rice & sun-dried sweet apple',
     caffeine: 'Low–medium caffeine',
     tempC: 80,
     steepMin: '2.5 min',
     notes: 'Nutty toasted rice balanced by clean, crisp sun-dried orchard apple—zero added sugar.',
     visibleIngredients: 'Emerald sencha leaves, puffed white & roasted brown rice kernels & golden apple ribbons',
-    cupPriceNis: 26,
-    potPriceNis: 44,
+    cupPriceNis: 28,
+    potPriceNis: 48,
     boxPriceNis: 62,
     labelTint: '#7a683f',
   },
@@ -158,7 +177,7 @@ export interface SceneHotspot {
   id: string;
   x: number;
   y: number;
-  kind: 'walk' | 'story' | 'tea' | 'menu' | 'audio' | 'sleeve';
+  kind: 'walk' | 'story' | 'tea' | 'menu' | 'audio' | 'sleeve' | 'finder' | 'pour';
   label: string;
   targetScene?: SceneStopId;
   teaId?: string;
@@ -184,7 +203,7 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
     order: 1,
     shortLabel: '1. Corner & Terrace',
     title: 'Rothschild 12 & Herzl 14',
-    subtitle: 'Sunlit corner under blooming Poinciana shade—step through the open doorway or walk around to the baking window.',
+    subtitle: 'Open 08:00–20:00 under blooming Poinciana shade—step over the threshold mat inside or walk to the baking window.',
     image: './scenes/scene-corner.jpg',
     initialFocus: [0.54, 0.54],
     hotspots: [
@@ -192,13 +211,13 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
       { id: 'c-window', x: 88, y: 58, kind: 'walk', label: 'Baking window & fan', targetScene: 'window' },
       {
         id: 'c-terrace',
-        x: 34,
+        x: 33,
         y: 72,
         kind: 'story',
         label: 'Rothschild 12 Terrace',
-        storyTitle: 'Shaded Outdoor Bistro Seating',
+        storyTitle: 'Chilled Verbena Water & Shaded Marble Tables',
         storyBody:
-          'Round marble & brass bistro tables under the striped awning, framed by terracotta rosemary and jasmine planters while keeping a generous sidewalk route clear past the First Kiosk across Rothschild.',
+          'Open 08:00–20:00. Outdoor marble bistro tables arrive with a cold lemon-verbena water carafe under the striped awning—framed by rosemary and jasmine planters with a wide sidewalk left clear past the First Kiosk.',
       },
       { id: 'c-chalkboard', x: 78, y: 80, kind: 'menu', label: 'Today’s Menu (₪)' },
     ],
@@ -208,7 +227,7 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
     order: 2,
     shortLabel: '2. Baking Window',
     title: 'Herzl 14 · Baking Window & Fan',
-    subtitle: 'Catch the scent of warm apples baking—follow the stainless hood and duct up to the brass window fan.',
+    subtitle: 'Catch warm roasted-apple & flaky butter scent drifting from the brass fan onto Herzl Street.',
     image: './scenes/scene-window.jpg',
     initialFocus: [0.46, 0.52],
     hotspots: [
@@ -218,9 +237,9 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
         y: 23,
         kind: 'story',
         label: 'Annie’s Aroma Fan',
-        storyTitle: 'Oven → Hood → Duct → Sidewalk',
+        storyTitle: 'Warm Roasted Apple Peel & Butter Pastry',
         storyBody:
-          'Set directly into the fixed upper glass pane above the openable sash, a quiet brass-louvered extractor fan carries the scent of baking apples straight from the glowing oven out onto Herzl Street.',
+          'Mounted cleanly in the fixed upper glass pane above the openable sash, a quiet brass-louvered extractor fan pulls the scent of caramelized apples, flaky laminated dough, and a whisper of Ceylon cinnamon straight from the oven onto Herzl 14.',
       },
       {
         id: 'w-crescents',
@@ -230,9 +249,9 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
         label: 'Shredded Apple Crescents · ₪18',
         storyTitle: 'Next Warm Batch at 16:40',
         storyBody:
-          'Palm-sized (9 cm) flaky laminated crescents packed with fine, moist baked apple shreds—cooling at pedestrian eye height right beside the oven.',
+          'Palm-sized (9 cm) flaky laminated crescents packed with fine, moist baked apple shreds—cooling at pedestrian eye height right beside the sunlit sidewalk bench.',
       },
-      { id: 'w-inside', x: 70, y: 54, kind: 'walk', label: 'Step inside', targetScene: 'inside' },
+      { id: 'w-inside', x: 71, y: 50, kind: 'walk', label: 'Step inside', targetScene: 'inside' },
       { id: 'w-corner', x: 86, y: 74, kind: 'walk', label: 'Back to Corner', targetScene: 'corner' },
     ],
   },
@@ -241,13 +260,24 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
     order: 3,
     shortLabel: '3. Inside & Menu',
     title: 'Just Inside · Third in Line',
-    subtitle: 'Tel Aviv Balatot tiles underfoot, readable menu ahead, packed pastry case before the till, and the backlit tea wall glowing behind.',
+    subtitle: 'Balatot tiles underfoot, complimentary tea tasting carafe on the counter, packed pastry vitrine, and a modest espresso corner tucked quietly beside the glowing apple-tea wall.',
     image: './scenes/scene-inside.jpg',
     initialFocus: [0.54, 0.5],
     hotspots: [
       { id: 'i-menu', x: 69, y: 22, kind: 'menu', label: 'Read Full Menu (₪)' },
-      { id: 'i-teawall', x: 73, y: 38, kind: 'walk', label: 'Transparent Tea Wall', targetScene: 'teawall' },
-      { id: 'i-bake', x: 55, y: 62, kind: 'walk', label: 'Peek into Bake Station', targetScene: 'waiting' },
+      { id: 'i-teawall', x: 73, y: 36, kind: 'walk', label: 'Transparent Tea Wall', targetScene: 'teawall' },
+      { id: 'i-sip', x: 39, y: 58, kind: 'finder', label: 'Try a Sip · Find Your Tea' },
+      {
+        id: 'i-espresso',
+        x: 78,
+        y: 50,
+        kind: 'story',
+        label: 'Modest Espresso Corner',
+        storyTitle: 'Quietly Pouring Coffee (₪12–₪16)',
+        storyBody:
+          'A compact cream single-group espresso machine and tiny grinder sit discreetly at the side of the bar—so a coffee-loving friend always gets a great espresso, cappuccino, or filter while the 7 apple teas stay the star.',
+      },
+      { id: 'i-bake', x: 55, y: 66, kind: 'walk', label: 'Peek into Bake Station', targetScene: 'waiting' },
       { id: 'i-table', x: 24, y: 60, kind: 'walk', label: 'Sit by the Window', targetScene: 'table' },
       { id: 'i-radio', x: 39, y: 31, kind: 'audio', label: 'Shop Soundscape' },
       { id: 'i-aroma', x: 94, y: 67, kind: 'tea', teaId: 'green-verbena', label: 'Smell the Apple Teas' },
@@ -258,27 +288,47 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
     order: 4,
     shortLabel: '4. Tea Wall',
     title: 'Seven Unique Apple Teas',
-    subtitle: 'Crystal-clear display boxes let you see every apple slice and botanical leaf—tap any glass box to inspect brew notes and ₪ prices.',
+    subtitle: 'Crystal-clear display boxes let you see every apple slice and botanical leaf—tap any box or use “Find Your Tea” below.',
     image: './scenes/scene-teawall.jpg',
     initialFocus: [0.5, 0.48],
     hotspots: [
-      { id: 't-1', x: 13, y: 27, kind: 'tea', teaId: 'green-verbena', label: 'Green Apple + Verbena' },
-      { id: 't-2', x: 28, y: 27, kind: 'tea', teaId: 'baked-cinnamon', label: 'Baked Apple + Cinnamon' },
-      { id: 't-3', x: 42, y: 27, kind: 'tea', teaId: 'smoked-black', label: 'Smoked Apple + Black' },
-      { id: 't-4', x: 57, y: 27, kind: 'tea', teaId: 'pink-white', label: 'Pink Lady + White Peony' },
-      { id: 't-5', x: 72, y: 27, kind: 'tea', teaId: 'wild-sage', label: 'Wild Apple + Galilee Sage' },
-      { id: 't-6', x: 86, y: 27, kind: 'tea', teaId: 'caramel-genmaicha', label: 'Toasted Apple + Genmaicha' },
+      { id: 't-1', x: 13, y: 27, kind: 'tea', teaId: 'green-verbena', label: 'Green Apple & Verbena' },
+      { id: 't-2', x: 28, y: 27, kind: 'tea', teaId: 'baked-cinnamon', label: 'Cinnamon Baked Apple' },
+      { id: 't-3', x: 42, y: 27, kind: 'tea', teaId: 'smoked-black', label: 'Smoked Apple & Black' },
+      { id: 't-4', x: 57, y: 27, kind: 'tea', teaId: 'pink-white', label: 'Blush Apple & Peony' },
+      { id: 't-5', x: 72, y: 27, kind: 'tea', teaId: 'wild-sage', label: 'Chamomile & Sage Apple' },
+      { id: 't-6', x: 86, y: 27, kind: 'tea', teaId: 'caramel-genmaicha', label: 'Toasted Rice Apple' },
+      {
+        id: 't-gift',
+        x: 10,
+        y: 63,
+        kind: 'story',
+        label: '2-Tea Gift Boxes',
+        storyTitle: 'Take a Tasting Duo Home',
+        storyBody:
+          'Linen-tied kraft tasting duos pair any two 50g loose-leaf apple teas—like Bright Green Apple & Verbena alongside Warm Cinnamon Baked Apple.',
+      },
       {
         id: 't-tower',
         x: 49,
         y: 58,
         kind: 'story',
-        label: 'Dedicated Tea Water Tower',
+        label: 'Dedicated Tea Tower',
         storyTitle: '80°C · 85°C · 95°C · 100°C — Zero Coffee Taste',
         storyBody:
-          'Every apple tea is brewed to its exact temperature from a dedicated tea-only hot water tower, with complimentary taste sips and cardamom oolong available on request.',
+          'Every apple tea is steeped from a dedicated tea-only multi-temperature water tower, completely separate from the modest espresso machine at the far right.',
       },
-      { id: 't-back', x: 8, y: 55, kind: 'walk', label: 'Back to Counter', targetScene: 'inside' },
+      {
+        id: 't-espresso',
+        x: 93,
+        y: 47,
+        kind: 'story',
+        label: 'Modest Espresso Corner',
+        storyTitle: 'Secondary Coffee Station',
+        storyBody:
+          'Compact single-group cream espresso machine & grinder tucked quietly at the end of the bar (Espresso ₪12 · Cappuccino ₪16 · Filter ₪16).',
+      },
+      { id: 't-back', x: 7, y: 49, kind: 'walk', label: 'Back to Counter', targetScene: 'inside' },
     ],
   },
   {
@@ -286,7 +336,7 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
     order: 5,
     shortLabel: '5. Waiting & Bake',
     title: 'Waiting Ledge & Open Bake Station',
-    subtitle: 'Stand clear of the queue while watching fresh crescents leave the oven and seeing the interior brass fan blades spin.',
+    subtitle: 'Stand clear of the queue watching fresh crescents leave the oven and the brass interior fan blades turning.',
     image: './scenes/scene-waiting.jpg',
     initialFocus: [0.54, 0.48],
     hotspots: [
@@ -298,7 +348,7 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
         label: 'Interior Fan Blades',
         storyTitle: 'One Continuous Assembly',
         storyBody:
-          'From the waiting ledge you can trace the riveted steel duct from the glowing 2-deck oven hood directly into the gently turning brass blades behind the wire guard, looking right out onto Herzl Street.',
+          'Follow the riveted steel duct from the glowing 2-deck oven hood straight into the turning brass blades behind the wire guard, looking right out onto Herzl Street.',
       },
       {
         id: 'wt-oven',
@@ -308,19 +358,29 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
         label: 'Glowing 2-Deck Oven',
         storyTitle: 'Small Warm Batches All Afternoon',
         storyBody:
-          'Small trays bake continuously so the case stays genuinely warm and fragrant rather than piled with morning leftovers.',
+          'Small trays bake continuously so the vitrine stays genuinely warm and fragrant rather than piled with morning leftovers.',
+      },
+      {
+        id: 'wt-restroom',
+        x: 8,
+        y: 49,
+        kind: 'story',
+        label: 'Restroom · שירותים',
+        storyTitle: 'Clear Wayfinding, Calm Detail',
+        storyBody:
+          'An accessible, softly lit restroom sits quietly around the rear corner with a dry bag hook, warm ceramic basin, and linen hand towels.',
       },
       {
         id: 'wt-water',
         x: 17,
-        y: 68,
+        y: 71,
         kind: 'story',
-        label: 'Pickup & Self-Serve Water',
-        storyTitle: 'Downstream Pickup & Carafe',
+        label: 'Water, Lemon & Honey',
+        storyTitle: 'Self-Serve Hospitality Station',
         storyBody:
-          'Orders arrive downstream on an oak tray with a ceramic pot and wet-strainer dish—right next to self-serve herb water, glasses, spoons, and honey.',
+          'Downstream of pickup and clear of the queue: chilled herb water carafe, clean tumblers, fresh lemon slices, ceramic honey pot with wooden dipper, napkins, and spare brass spoons.',
       },
-      { id: 'wt-seat', x: 8, y: 44, kind: 'walk', label: 'Sit at the Window Table', targetScene: 'table' },
+      { id: 'wt-seat', x: 8, y: 36, kind: 'walk', label: 'Sit at the Window Table', targetScene: 'table' },
     ],
   },
   {
@@ -328,9 +388,9 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
     order: 6,
     shortLabel: '6. At the Table',
     title: 'Seated by the Rothschild 12 Window',
-    subtitle: 'Ceramic pot, wet-basket drip dish, flaky cut Shredded Apple Crescent—and tap the warm-ivory pastry sleeve on the right.',
+    subtitle: 'Tap the teacup to hear a quiet pour, or tap the warm-ivory pastry sleeve on the right to unfold it.',
     image: './scenes/scene-table.jpg',
-    initialFocus: [0.52, 0.56],
+    initialFocus: [0.54, 0.56],
     hasTeacupSteam: true,
     hotspots: [
       { id: 'tb-sleeve', x: 77, y: 77, kind: 'sleeve', label: 'Open pastry sleeve' },
@@ -338,8 +398,8 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
         id: 'tb-drip',
         x: 29,
         y: 49,
-        kind: 'story',
-        label: 'Wet-Basket Drip Dish',
+        kind: 'pour',
+        label: 'Pour Tea & Wet-Basket Dish',
         storyTitle: 'Control Over Every Steep',
         storyBody:
           'Every pot arrives with a removable stainless infuser basket, a dedicated shallow ceramic drip dish, a 3-minute brass hourglass, and a separate honey creamer—so your tea never oversteeps or drips.',

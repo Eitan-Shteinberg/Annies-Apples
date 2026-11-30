@@ -18,6 +18,7 @@ import {
   type SceneStopId,
 } from '../data/shopData';
 import { useShopStore } from '../store/useShopStore';
+import { soundscape } from '../audio/soundscape';
 
 const PHOTO_RATIO = 1536 / 1024; // 3:2 editorial full-frame
 
@@ -119,11 +120,18 @@ export function ImmersivePhotoStage() {
   const activeSceneId = useShopStore((s) => s.activeScene);
   const sleeveOpen = useShopStore((s) => s.sleeveOpen);
   const showPins = useShopStore((s) => s.showPins);
+  const highlightedTeaId = useShopStore((s) => s.highlightedTeaId);
   const setScene = useShopStore((s) => s.setScene);
   const setSleeveOpen = useShopStore((s) => s.setSleeveOpen);
   const selectTea = useShopStore((s) => s.selectTea);
+  const setTeaFinderOpen = useShopStore((s) => s.setTeaFinderOpen);
   const setMenuOpen = useShopStore((s) => s.setMenuOpen);
   const setAudioOpen = useShopStore((s) => s.setAudioOpen);
+
+  // Smoothly crossfade outdoor street acoustics vs. warm indoor café acoustics when walking between rooms!
+  useEffect(() => {
+    soundscape.setScene(activeSceneId);
+  }, [activeSceneId]);
 
   const scene = useMemo(
     () => WALKTHROUGH_SCENES.find((s) => s.id === activeSceneId) ?? WALKTHROUGH_SCENES[0],
@@ -381,12 +389,20 @@ export function ImmersivePhotoStage() {
       setScene(h.targetScene as SceneStopId);
     } else if (h.kind === 'tea' && h.teaId) {
       selectTea(h.teaId);
+    } else if (h.kind === 'finder') {
+      setTeaFinderOpen(true);
     } else if (h.kind === 'menu') {
       setMenuOpen(true);
     } else if (h.kind === 'audio') {
       setAudioOpen(true);
     } else if (h.kind === 'sleeve') {
+      soundscape.playPaperUnfold();
       setSleeveOpen(true);
+    } else if (h.kind === 'pour') {
+      soundscape.playTeaPourAndClink();
+      if (h.storyTitle && h.storyBody) {
+        setActiveStory({ title: h.storyTitle, body: h.storyBody });
+      }
     } else if (h.kind === 'story' && h.storyTitle && h.storyBody) {
       setActiveStory({ title: h.storyTitle, body: h.storyBody });
     }
@@ -454,6 +470,7 @@ export function ImmersivePhotoStage() {
           visibleHotspots.map((h) => {
             const isWalk = h.kind === 'walk';
             const isSleeve = h.kind === 'sleeve';
+            const isHighlighted = Boolean(highlightedTeaId && h.teaId === highlightedTeaId);
             return (
               <button
                 key={h.id}
@@ -463,25 +480,25 @@ export function ImmersivePhotoStage() {
                 }}
                 style={{ left: `${h.x}%`, top: `${h.y}%` }}
                 className={`group absolute z-20 -translate-x-1/2 -translate-y-1/2 transition duration-200 hover:scale-105 ${
-                  isSleeve
-                    ? 'flex items-center gap-1.5 rounded-full border border-[#f5dfa9]/80 bg-[#232d1f]/88 px-3.5 py-1.5 text-xs font-medium text-[#f8f2e4] shadow-xl backdrop-blur-md hover:bg-[#2d3b27]'
-                    : isWalk
-                      ? 'flex items-center gap-1.5 rounded-full border border-[#f5ead4]/65 bg-[#1d2419]/80 px-3 py-1.5 text-xs font-semibold text-[#f8f2e4] shadow-xl backdrop-blur-md hover:border-[#e6c580] hover:bg-[#283322]'
-                      : 'flex items-center gap-1.5 rounded-full border border-[#f5ead4]/55 bg-[#f7f0e2]/90 px-2.5 py-1 text-[11px] font-semibold text-[#222c1d] shadow-lg backdrop-blur-md hover:bg-white'
+                  isHighlighted
+                    ? 'flex items-center gap-1.5 rounded-full border-2 border-[#f6d98c] bg-[#2a3824] px-3.5 py-1.5 text-xs font-bold text-[#fff3d2] shadow-[0_0_24px_rgba(246,217,140,0.75)] ring-4 ring-[#f6d98c]/35'
+                    : isSleeve || h.kind === 'finder'
+                      ? 'flex items-center gap-1.5 rounded-full border border-[#f5dfa9]/80 bg-[#232d1f]/88 px-3.5 py-1.5 text-xs font-medium text-[#f8f2e4] shadow-xl backdrop-blur-md hover:bg-[#2d3b27]'
+                      : isWalk
+                        ? 'flex items-center gap-1.5 rounded-full border border-[#f5ead4]/65 bg-[#1d2419]/80 px-3 py-1.5 text-xs font-semibold text-[#f8f2e4] shadow-xl backdrop-blur-md hover:border-[#e6c580] hover:bg-[#283322]'
+                        : 'flex items-center gap-1.5 rounded-full border border-[#f5ead4]/55 bg-[#f7f0e2]/90 px-2.5 py-1 text-[11px] font-semibold text-[#222c1d] shadow-lg backdrop-blur-md hover:bg-white'
                 }`}
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded-full ${
-                    isSleeve
+                    isHighlighted || isSleeve || h.kind === 'finder' || isWalk
                       ? 'bg-[#e3c27e] text-[#1f261b]'
-                      : isWalk
-                        ? 'bg-[#e3c27e] text-[#1f261b]'
-                        : 'bg-[#2a3825] text-[#f5eedf]'
+                      : 'bg-[#2a3825] text-[#f5eedf]'
                   }`}
                 >
                   {isWalk && <ArrowRight className="h-3 w-3" />}
-                  {isSleeve && <Sparkles className="h-3 w-3" />}
-                  {h.kind === 'tea' && <CupSoda className="h-3 w-3" />}
+                  {(isSleeve || h.kind === 'finder') && <Sparkles className="h-3 w-3" />}
+                  {(h.kind === 'tea' || h.kind === 'pour') && <CupSoda className="h-3 w-3" />}
                   {h.kind === 'menu' && <BookOpen className="h-3 w-3" />}
                   {h.kind === 'audio' && <Volume2 className="h-3 w-3" />}
                   {h.kind === 'story' && <Info className="h-3 w-3" />}

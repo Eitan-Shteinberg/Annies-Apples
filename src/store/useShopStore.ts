@@ -5,6 +5,8 @@ interface ShopState {
   activeScene: SceneStopId;
   sleeveOpen: boolean;
   selectedTeaId: string | null;
+  highlightedTeaId: string | null;
+  teaFinderOpen: boolean;
   menuOpen: boolean;
   audioOpen: boolean;
   audioEnabled: boolean;
@@ -18,6 +20,8 @@ interface ShopState {
   setSleeveOpen: (open: boolean) => void;
   toggleSleeve: () => void;
   selectTea: (teaId: string | null) => void;
+  setHighlightedTeaId: (teaId: string | null) => void;
+  setTeaFinderOpen: (open: boolean) => void;
   setMenuOpen: (open: boolean) => void;
   setAudioOpen: (open: boolean) => void;
   setAudioEnabled: (enabled: boolean) => void;
@@ -30,6 +34,8 @@ export const useShopStore = create<ShopState>((set) => ({
   activeScene: 'corner',
   sleeveOpen: false,
   selectedTeaId: null,
+  highlightedTeaId: null,
+  teaFinderOpen: false,
   menuOpen: false,
   audioOpen: false,
   audioEnabled: true,
@@ -48,6 +54,8 @@ export const useShopStore = create<ShopState>((set) => ({
   setSleeveOpen: (sleeveOpen) => set({ sleeveOpen }),
   toggleSleeve: () => set((s) => ({ sleeveOpen: !s.sleeveOpen })),
   selectTea: (selectedTeaId) => set({ selectedTeaId }),
+  setHighlightedTeaId: (highlightedTeaId) => set({ highlightedTeaId }),
+  setTeaFinderOpen: (teaFinderOpen) => set({ teaFinderOpen }),
   setMenuOpen: (menuOpen) => set({ menuOpen }),
   setAudioOpen: (audioOpen) => set({ audioOpen }),
   setAudioEnabled: (audioEnabled) => set({ audioEnabled }),

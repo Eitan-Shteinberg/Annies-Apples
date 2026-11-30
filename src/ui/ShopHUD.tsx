@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpen,
   ChevronLeft,
@@ -11,13 +11,24 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { APPLE_TEAS, MODEST_COFFEE_MENU, PASTRY_INFO, WALKTHROUGH_SCENES } from '../data/shopData';
+import {
+  APPLE_TEAS,
+  MODEST_COFFEE_MENU,
+  PASTRY_INFO,
+  WALKTHROUGH_SCENES,
+  type CaffeineTier,
+  type TeaMood,
+} from '../data/shopData';
 import { useShopStore } from '../store/useShopStore';
 import { soundscape } from '../audio/soundscape';
 
 export function InspectModals() {
   const selectedTeaId = useShopStore((s) => s.selectedTeaId);
   const selectTea = useShopStore((s) => s.selectTea);
+  const teaFinderOpen = useShopStore((s) => s.teaFinderOpen);
+  const setTeaFinderOpen = useShopStore((s) => s.setTeaFinderOpen);
+  const setHighlightedTeaId = useShopStore((s) => s.setHighlightedTeaId);
+  const setScene = useShopStore((s) => s.setScene);
   const menuOpen = useShopStore((s) => s.menuOpen);
   const setMenuOpen = useShopStore((s) => s.setMenuOpen);
   const audioOpen = useShopStore((s) => s.audioOpen);
@@ -32,17 +43,34 @@ export function InspectModals() {
   const guitarVol = useShopStore((s) => s.guitarVol);
   const setVolumes = useShopStore((s) => s.setVolumes);
 
+  const [finderMood, setFinderMood] = useState<TeaMood | null>(null);
+  const [finderCaf, setFinderCaf] = useState<CaffeineTier | 'any' | null>(null);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         selectTea(null);
         setMenuOpen(false);
         setAudioOpen(false);
+        setTeaFinderOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectTea, setMenuOpen, setAudioOpen]);
+  }, [selectTea, setMenuOpen, setAudioOpen, setTeaFinderOpen]);
+
+  // Match the barista's 2-question recommendation cleanly across our 7 unique apple teas
+  const recommendedTea = (() => {
+    if (!finderMood) return null;
+    const byMood = APPLE_TEAS.filter((t) => t.mood === finderMood);
+    if (finderCaf && finderCaf !== 'any') {
+      const exact = byMood.find((t) => t.caffeineTier === finderCaf);
+      if (exact) return exact;
+      const byCaf = APPLE_TEAS.find((t) => t.caffeineTier === finderCaf);
+      if (byCaf) return byCaf;
+    }
+    return byMood[0] ?? APPLE_TEAS[0];
+  })();
 
   // Start built-in soundscape by default; if browser autoplay pauses AudioContext, unlock seamlessly on first touch/click/key
   useEffect(() => {
@@ -377,6 +405,143 @@ export function InspectModals() {
           </div>
         </div>
       )}
+
+      {/* === 4. BARISTA'S 2-TAP "FIND YOUR APPLE TEA" GUIDE === */}
+      {teaFinderOpen && (
+        <div
+          className="fixed inset-0 z-40 flex items-end justify-center bg-black/55 p-3 backdrop-blur-xs sm:items-center sm:p-6"
+          onClick={() => setTeaFinderOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-[#d6be8e]/35 bg-[#f6efe0] p-6 text-[#222b1e] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold tracking-[0.18em] text-[#8b3e2f] uppercase">
+                  COMPLIMENTARY TASTE GUIDE
+                </p>
+                <h3 className="font-serif-display mt-0.5 text-2xl font-bold">
+                  Find Your Apple Tea
+                </h3>
+              </div>
+              <button
+                onClick={() => setTeaFinderOpen(false)}
+                aria-label="Close tea finder"
+                className="rounded-full bg-[#2d3a27]/10 p-1.5 hover:bg-[#2d3a27]/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-2 text-xs text-[#5d5345]">
+              “Not sure where to start? Tell me what feels right this afternoon and I’ll pour you a tiny taste.”
+            </p>
+
+            {/* Step 1: Flavor Mood */}
+            <div className="mt-4">
+              <div className="mb-2 text-[11px] font-bold tracking-wider text-[#6a5b45] uppercase">
+                1. Flavor Mood
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {[
+                  { id: 'bright' as const, title: 'Bright & herbal', sub: 'Crisp green apple & citrus' },
+                  { id: 'warm' as const, title: 'Warm & spiced', sub: 'Cinnamon or cardamom glow' },
+                  { id: 'toasty' as const, title: 'Deep & toasty', sub: 'Smoked black or nutty rice' },
+                  { id: 'floral' as const, title: 'Delicate & floral', sub: 'White peony or chamomile' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => setFinderMood(opt.id)}
+                    className={`rounded-2xl border p-3 text-left transition ${
+                      finderMood === opt.id
+                        ? 'border-[#2d3a27] bg-[#2d3a27] text-[#f7f0e2]'
+                        : 'border-[#2d3a27]/15 bg-[#fdfaf2] hover:bg-[#efe6d4]'
+                    }`}
+                  >
+                    <div className="font-semibold">{opt.title}</div>
+                    <div
+                      className={`mt-0.5 text-[11px] ${
+                        finderMood === opt.id ? 'text-[#dfd3bc]' : 'text-[#6c604e]'
+                      }`}
+                    >
+                      {opt.sub}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Step 2: Caffeine */}
+            <div className="mt-4">
+              <div className="mb-2 text-[11px] font-bold tracking-wider text-[#6a5b45] uppercase">
+                2. Caffeine Preference
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-xs">
+                {[
+                  { id: 'none' as const, label: 'Caffeine-free' },
+                  { id: 'light' as const, label: 'Light' },
+                  { id: 'full' as const, label: 'Full-bodied' },
+                  { id: 'any' as const, label: 'Surprise me' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => setFinderCaf(opt.id)}
+                    className={`rounded-full px-3 py-1.5 font-medium transition ${
+                      finderCaf === opt.id
+                        ? 'bg-[#8b3e2f] text-[#faf5eb]'
+                        : 'bg-[#ebe2cf] text-[#2d3626] hover:bg-[#e1d5bc]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Recommendation Card */}
+            {recommendedTea && (
+              <div className="mt-5 rounded-2xl border border-[#2d3a27]/20 bg-[#fdfaf3] p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold tracking-wider text-[#8b3e2f] uppercase">
+                    POURING FOR YOU
+                  </span>
+                  <span className="text-xs font-bold text-[#24301f]">
+                    ₪{recommendedTea.cupPriceNis} cup · {recommendedTea.tempC}°C
+                  </span>
+                </div>
+                <div className="font-serif-display mt-1 text-xl font-bold text-[#1f281b]">
+                  {recommendedTea.name}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#574d40]">
+                  {recommendedTea.notes}
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={() => {
+                      setHighlightedTeaId(recommendedTea.id);
+                      setTeaFinderOpen(false);
+                      setScene('teawall');
+                    }}
+                    className="flex-1 rounded-full bg-[#2d3a27] py-2 text-xs font-semibold text-[#f7f1e3] transition hover:bg-[#3a4b33]"
+                  >
+                    Spotlight on Tea Wall
+                  </button>
+                  <button
+                    onClick={() => {
+                      setTeaFinderOpen(false);
+                      selectTea(recommendedTea.id);
+                    }}
+                    className="rounded-full border border-[#2d3a27]/25 px-4 py-2 text-xs font-semibold text-[#24301f] hover:bg-[#ebe2cf]"
+                  >
+                    Brew Notes
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -393,6 +558,7 @@ export function ShopHUD() {
   const togglePins = useShopStore((s) => s.togglePins);
   const sleeveOpen = useShopStore((s) => s.sleeveOpen);
   const toggleSleeve = useShopStore((s) => s.toggleSleeve);
+  const setTeaFinderOpen = useShopStore((s) => s.setTeaFinderOpen);
 
   const stopIdx = WALKTHROUGH_SCENES.findIndex((s) => s.id === activeScene);
   const currentStop = WALKTHROUGH_SCENES[stopIdx] ?? WALKTHROUGH_SCENES[0];
@@ -460,11 +626,26 @@ export function ShopHUD() {
         </div>
       </header>
 
-      {/* === SUBTLE CONTEXTUAL SLEEVE TOGGLE ON SEATED TABLE STOP === */}
+      {/* === SUBTLE CONTEXTUAL ACTIONS ON TEA WALL & SEATED TABLE === */}
+      {activeScene === 'teawall' && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-36 z-20 flex justify-center px-4 sm:bottom-32">
+          <button
+            onClick={() => setTeaFinderOpen(true)}
+            className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#e3ca94]/55 bg-[#20291c]/90 px-4 py-2 text-xs font-medium text-[#f5eedf] shadow-xl backdrop-blur-md transition hover:bg-[#2d3a27]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#e4c17a]" />
+            Not sure which tea? Find your match
+          </button>
+        </div>
+      )}
+
       {activeScene === 'table' && (
         <div className="pointer-events-none fixed inset-x-0 bottom-36 z-20 flex justify-center px-4 sm:bottom-32">
           <button
-            onClick={toggleSleeve}
+            onClick={() => {
+              if (!sleeveOpen) soundscape.playPaperUnfold();
+              toggleSleeve();
+            }}
             className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#e3ca94]/55 bg-[#20291c]/90 px-4 py-2 text-xs font-medium text-[#f5eedf] shadow-xl backdrop-blur-md transition hover:bg-[#2d3a27]"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#e4c17a]" />
