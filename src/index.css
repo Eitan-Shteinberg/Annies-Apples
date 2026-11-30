@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'Heebo', system-ui, -apple-system, sans-serif;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .font-serif-display {
+    font-family: 'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif;
+  }
+
+  .font-he {
+    font-family: 'Heebo', 'Frank Ruhl Libre', system-ui, sans-serif;
+  }
+}
+
+/* Clean hidden scrollbars for mobile horizontal tour strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
