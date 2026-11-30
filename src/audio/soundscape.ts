@@ -33,17 +33,17 @@ class ShopSoundscape {
     return buffer;
   }
 
-  public start(vols: { fanVol: number; streetVol: number; ceramicVol: number; guitarVol: number }) {
+  public start(vols: { fanVol: number; streetVol: number; ceramicVol: number; guitarVol: number }): boolean {
     if (this.running && this.ctx) {
       if (this.ctx.state === 'suspended') {
         void this.ctx.resume();
       }
       this.setVolumes(vols);
-      return;
+      return this.ctx.state === 'running';
     }
 
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
+    if (!AudioCtx) return false;
 
     const ctx = new AudioCtx();
     this.ctx = ctx;
@@ -119,6 +119,23 @@ class ShopSoundscape {
     this.scheduleBird();
     this.scheduleCeramic();
     this.scheduleGuitar();
+    return ctx.state === 'running';
+  }
+
+  public async tryResume(): Promise<boolean> {
+    if (!this.ctx) return false;
+    if (this.ctx.state === 'suspended') {
+      try {
+        await this.ctx.resume();
+      } catch {
+        return false;
+      }
+    }
+    return this.ctx.state === 'running';
+  }
+
+  public isRunning(): boolean {
+    return this.running && this.ctx?.state === 'running';
   }
 
   private scheduleBird() {

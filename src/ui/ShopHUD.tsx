@@ -3,7 +3,6 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   Eye,
   EyeOff,
   MapPin,
@@ -25,6 +24,8 @@ export function InspectModals() {
   const setAudioOpen = useShopStore((s) => s.setAudioOpen);
   const audioEnabled = useShopStore((s) => s.audioEnabled);
   const setAudioEnabled = useShopStore((s) => s.setAudioEnabled);
+  const audioUnlocked = useShopStore((s) => s.audioUnlocked);
+  const setAudioUnlocked = useShopStore((s) => s.setAudioUnlocked);
   const fanVol = useShopStore((s) => s.fanVol);
   const streetVol = useShopStore((s) => s.streetVol);
   const ceramicVol = useShopStore((s) => s.ceramicVol);
@@ -43,13 +44,35 @@ export function InspectModals() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectTea, setMenuOpen, setAudioOpen]);
 
+  // Start built-in soundscape by default; if browser autoplay pauses AudioContext, unlock seamlessly on first touch/click/key
   useEffect(() => {
     if (audioEnabled) {
-      soundscape.start({ fanVol, streetVol, ceramicVol, guitarVol });
+      const running = soundscape.start({ fanVol, streetVol, ceramicVol, guitarVol });
+      if (running) setAudioUnlocked(true);
     } else {
       soundscape.stop();
+      setAudioUnlocked(false);
     }
-  }, [audioEnabled, fanVol, streetVol, ceramicVol, guitarVol]);
+  }, [audioEnabled, fanVol, streetVol, ceramicVol, guitarVol, setAudioUnlocked]);
+
+  useEffect(() => {
+    if (!audioEnabled || audioUnlocked) return;
+    const unlock = async () => {
+      const ok = await soundscape.tryResume();
+      if (ok) {
+        setAudioUnlocked(true);
+      } else {
+        const started = soundscape.start({ fanVol, streetVol, ceramicVol, guitarVol });
+        if (started) setAudioUnlocked(true);
+      }
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [audioEnabled, audioUnlocked, fanVol, streetVol, ceramicVol, guitarVol, setAudioUnlocked]);
 
   const selectedIndex = APPLE_TEAS.findIndex((t) => t.id === selectedTeaId);
   const selectedTea = selectedIndex >= 0 ? APPLE_TEAS[selectedIndex] : null;
@@ -351,31 +374,6 @@ export function InspectModals() {
                 </label>
               ))}
             </div>
-
-            <div className="mt-4 rounded-2xl border border-[#e2c283]/25 bg-black/25 p-3.5 text-xs">
-              <div className="font-semibold text-[#ecd39f]">Pair with “Heartbeats” · José González</div>
-              <p className="mt-1 leading-relaxed text-[#cfc6b6]">
-                Because “Heartbeats” is copyrighted, it isn’t embedded directly—open it alongside the shop’s fan &amp; street ambience:
-              </p>
-              <div className="mt-2.5 flex gap-2">
-                <a
-                  href="https://open.spotify.com/search/Jose%20Gonzalez%20Heartbeats"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2f4b34] px-3 py-1.5 font-medium text-[#f4eee2] hover:bg-[#3a5d40]"
-                >
-                  Spotify <ExternalLink className="h-3 w-3" />
-                </a>
-                <a
-                  href="https://www.youtube.com/results?search_query=Jose+Gonzalez+Heartbeats"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 font-medium text-[#f4eee2] hover:bg-white/15"
-                >
-                  YouTube <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            </div>
           </div>
         </div>
       )}
@@ -390,6 +388,7 @@ export function ShopHUD() {
   const audioOpen = useShopStore((s) => s.audioOpen);
   const setAudioOpen = useShopStore((s) => s.setAudioOpen);
   const audioEnabled = useShopStore((s) => s.audioEnabled);
+  const audioUnlocked = useShopStore((s) => s.audioUnlocked);
   const showPins = useShopStore((s) => s.showPins);
   const togglePins = useShopStore((s) => s.togglePins);
   const sleeveOpen = useShopStore((s) => s.sleeveOpen);
@@ -454,7 +453,9 @@ export function ShopHUD() {
             }`}
           >
             {audioEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">Sound</span>
+            <span className="hidden sm:inline">
+              {audioEnabled && !audioUnlocked ? 'Tap for Sound' : 'Sound'}
+            </span>
           </button>
         </div>
       </header>
