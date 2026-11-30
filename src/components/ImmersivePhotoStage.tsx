@@ -514,7 +514,7 @@ export function ImmersivePhotoStage() {
 
       {/* Gentle self-dismissing pan hint on portrait phones/narrow windows */}
       {!hasPanned && viewport.w < viewport.h && !(activeSceneId === 'table' && sleeveOpen) && (
-        <div className="pointer-events-none fixed inset-x-0 top-16 z-20 flex justify-center px-4">
+        <div className="pointer-events-none fixed inset-x-0 top-20 z-20 flex justify-center px-4">
           <div className="rounded-full border border-[#e3c68a]/35 bg-[#1b2218]/75 px-3.5 py-1 text-[11px] font-medium text-[#ede2cc] shadow-lg backdrop-blur-md">
             ← Drag left &amp; right to look around →
           </div>

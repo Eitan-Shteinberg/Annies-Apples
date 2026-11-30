@@ -575,10 +575,10 @@ export function ShopHUD() {
         className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-4"
         style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
       >
-        <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-[#e3ca94]/30 bg-[#1d2419]/80 px-3.5 py-2 text-[#f6efe0] shadow-lg backdrop-blur-md">
-          <MapPin className="h-4 w-4 shrink-0 text-[#dfb970]" />
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#e3ca94]/30 bg-[#1d2419]/80 px-3 py-1.5 text-[#f6efe0] shadow-lg backdrop-blur-md sm:gap-2.5 sm:px-3.5 sm:py-2">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#dfb970] sm:h-4 sm:w-4" />
           <div className="leading-tight">
-            <div className="font-serif-display text-base font-bold tracking-wide sm:text-lg">
+            <div className="font-serif-display whitespace-nowrap text-sm font-bold tracking-wide sm:text-lg">
               Annie’s Apples
             </div>
             <div className="hidden text-[11px] text-[#d5c9b4] sm:block">
@@ -587,12 +587,12 @@ export function ShopHUD() {
           </div>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => setMenuOpen(true)}
-            className="flex items-center gap-1.5 rounded-full border border-[#e3ca94]/35 bg-[#f5eedf]/95 px-3.5 py-2 text-xs font-semibold text-[#24301f] shadow-md backdrop-blur-md transition hover:bg-white"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e3ca94]/35 bg-[#f5eedf]/95 px-3 py-1.5 text-xs font-semibold text-[#24301f] shadow-md backdrop-blur-md transition hover:bg-white sm:px-3.5 sm:py-2"
           >
-            <BookOpen className="h-3.5 w-3.5" />
+            <BookOpen className="h-3.5 w-3.5 shrink-0" />
             <span>Menu ₪</span>
           </button>
 
