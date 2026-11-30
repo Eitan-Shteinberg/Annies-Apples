@@ -1,76 +1,53 @@
 import { create } from 'zustand';
-import type { CameraStopId } from '../data/shopData';
-
-export type QualityTier = 'auto' | 'high' | 'mobile';
+import type { SceneStopId } from '../data/shopData';
 
 interface ShopState {
-  activeStop: CameraStopId;
-  navNonce: number;
-  walkTarget: [number, number, number] | null;
+  activeScene: SceneStopId;
   sleeveOpen: boolean;
   selectedTeaId: string | null;
   menuOpen: boolean;
   audioOpen: boolean;
   audioEnabled: boolean;
+  showPins: boolean;
   fanVol: number;
   streetVol: number;
   ceramicVol: number;
   guitarVol: number;
-  quality: QualityTier;
-  cutawayOverride: boolean | null;
-  setStop: (stop: CameraStopId) => void;
-  walkTo: (pos: [number, number, number]) => void;
-  clearWalkTarget: () => void;
+  setScene: (scene: SceneStopId) => void;
+  setSleeveOpen: (open: boolean) => void;
   toggleSleeve: () => void;
   selectTea: (teaId: string | null) => void;
   setMenuOpen: (open: boolean) => void;
   setAudioOpen: (open: boolean) => void;
   setAudioEnabled: (enabled: boolean) => void;
+  togglePins: () => void;
   setVolumes: (partial: Partial<Pick<ShopState, 'fanVol' | 'streetVol' | 'ceramicVol' | 'guitarVol'>>) => void;
-  setQuality: (q: QualityTier) => void;
-  toggleCutaway: () => void;
 }
 
 export const useShopStore = create<ShopState>((set) => ({
-  activeStop: 'corner',
-  navNonce: 0,
-  walkTarget: null,
+  activeScene: 'corner',
   sleeveOpen: false,
   selectedTeaId: null,
   menuOpen: false,
   audioOpen: false,
   audioEnabled: false,
+  showPins: true,
   fanVol: 0.45,
   streetVol: 0.52,
   ceramicVol: 0.45,
   guitarVol: 0.42,
-  quality: 'auto',
-  cutawayOverride: null,
 
-  setStop: (stop) =>
-    set((s) => ({
-      activeStop: stop,
-      walkTarget: null,
-      navNonce: s.navNonce + 1,
-      cutawayOverride: stop === 'plan' ? true : false,
-    })),
-
-  walkTo: (pos) =>
+  setScene: (activeScene) =>
     set({
-      walkTarget: pos,
+      activeScene,
+      sleeveOpen: false,
     }),
-
-  clearWalkTarget: () => set({ walkTarget: null }),
+  setSleeveOpen: (sleeveOpen) => set({ sleeveOpen }),
   toggleSleeve: () => set((s) => ({ sleeveOpen: !s.sleeveOpen })),
   selectTea: (selectedTeaId) => set({ selectedTeaId }),
   setMenuOpen: (menuOpen) => set({ menuOpen }),
   setAudioOpen: (audioOpen) => set({ audioOpen }),
   setAudioEnabled: (audioEnabled) => set({ audioEnabled }),
+  togglePins: () => set((s) => ({ showPins: !s.showPins })),
   setVolumes: (partial) => set((s) => ({ ...s, ...partial })),
-  setQuality: (quality) => set({ quality }),
-  toggleCutaway: () =>
-    set((s) => {
-      const cur = s.cutawayOverride ?? s.activeStop === 'plan';
-      return { cutawayOverride: !cur };
-    }),
 }));

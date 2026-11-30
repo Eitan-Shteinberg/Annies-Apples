@@ -4,14 +4,15 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Layers,
+  Eye,
+  EyeOff,
   MapPin,
   Sparkles,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
-import { APPLE_TEAS, CAMERA_STOPS, MODEST_COFFEE_MENU, PASTRY_INFO } from '../data/shopData';
+import { APPLE_TEAS, MODEST_COFFEE_MENU, PASTRY_INFO, WALKTHROUGH_SCENES } from '../data/shopData';
 import { useShopStore } from '../store/useShopStore';
 import { soundscape } from '../audio/soundscape';
 
@@ -383,24 +384,23 @@ export function InspectModals() {
 }
 
 export function ShopHUD() {
-  const activeStop = useShopStore((s) => s.activeStop);
-  const setStop = useShopStore((s) => s.setStop);
+  const activeScene = useShopStore((s) => s.activeScene);
+  const setScene = useShopStore((s) => s.setScene);
   const setMenuOpen = useShopStore((s) => s.setMenuOpen);
   const audioOpen = useShopStore((s) => s.audioOpen);
   const setAudioOpen = useShopStore((s) => s.setAudioOpen);
   const audioEnabled = useShopStore((s) => s.audioEnabled);
-  const cutawayOverride = useShopStore((s) => s.cutawayOverride);
-  const toggleCutaway = useShopStore((s) => s.toggleCutaway);
+  const showPins = useShopStore((s) => s.showPins);
+  const togglePins = useShopStore((s) => s.togglePins);
   const sleeveOpen = useShopStore((s) => s.sleeveOpen);
   const toggleSleeve = useShopStore((s) => s.toggleSleeve);
 
-  const cutaway = cutawayOverride ?? activeStop === 'plan';
-  const stopIdx = CAMERA_STOPS.findIndex((s) => s.id === activeStop);
-  const currentStop = CAMERA_STOPS[stopIdx] ?? CAMERA_STOPS[0];
+  const stopIdx = WALKTHROUGH_SCENES.findIndex((s) => s.id === activeScene);
+  const currentStop = WALKTHROUGH_SCENES[stopIdx] ?? WALKTHROUGH_SCENES[0];
 
   const goStop = (delta: -1 | 1) => {
-    const next = (stopIdx + delta + CAMERA_STOPS.length) % CAMERA_STOPS.length;
-    setStop(CAMERA_STOPS[next].id);
+    const next = (stopIdx + delta + WALKTHROUGH_SCENES.length) % WALKTHROUGH_SCENES.length;
+    setScene(WALKTHROUGH_SCENES[next].id);
   };
 
   return (
@@ -410,7 +410,7 @@ export function ShopHUD() {
         className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-4"
         style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
       >
-        <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-[#e3ca94]/30 bg-[#222b1e]/85 px-3.5 py-2 text-[#f6efe0] shadow-lg backdrop-blur-md">
+        <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-[#e3ca94]/30 bg-[#1d2419]/80 px-3.5 py-2 text-[#f6efe0] shadow-lg backdrop-blur-md">
           <MapPin className="h-4 w-4 shrink-0 text-[#dfb970]" />
           <div className="leading-tight">
             <div className="font-serif-display text-base font-bold tracking-wide sm:text-lg">
@@ -432,16 +432,16 @@ export function ShopHUD() {
           </button>
 
           <button
-            onClick={toggleCutaway}
-            title="Toggle roof cutaway"
+            onClick={togglePins}
+            title={showPins ? 'Hide interactive pins for pure photo view' : 'Show interactive pins'}
             className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold shadow-md backdrop-blur-md transition ${
-              cutaway
+              !showPins
                 ? 'border-[#e2c283] bg-[#e2c283] text-[#1e241b]'
-                : 'border-white/15 bg-[#222b1e]/85 text-[#f4ede0] hover:bg-[#2d3927]'
+                : 'border-white/15 bg-[#1d2419]/80 text-[#f4ede0] hover:bg-[#2a3424]'
             }`}
           >
-            <Layers className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Cutaway</span>
+            {showPins ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{showPins ? 'Pins On' : 'Clean View'}</span>
           </button>
 
           <button
@@ -450,7 +450,7 @@ export function ShopHUD() {
             className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold shadow-md backdrop-blur-md transition ${
               audioEnabled
                 ? 'border-[#e2c283] bg-[#36492f] text-[#f7e7be]'
-                : 'border-white/15 bg-[#222b1e]/85 text-[#f4ede0] hover:bg-[#2d3927]'
+                : 'border-white/15 bg-[#1d2419]/80 text-[#f4ede0] hover:bg-[#2a3424]'
             }`}
           >
             {audioEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
@@ -459,37 +459,41 @@ export function ShopHUD() {
         </div>
       </header>
 
-      {/* === SUBTLE CONTEXTUAL ACTION ON SEATED TABLE STOP === */}
-      {activeStop === 'table' && (
+      {/* === SUBTLE CONTEXTUAL SLEEVE TOGGLE ON SEATED TABLE STOP === */}
+      {activeScene === 'table' && (
         <div className="pointer-events-none fixed inset-x-0 bottom-36 z-20 flex justify-center px-4 sm:bottom-32">
           <button
             onClick={toggleSleeve}
-            className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#e3ca94]/50 bg-[#252e20]/90 px-4 py-2 text-xs font-medium text-[#f5eedf] shadow-xl backdrop-blur-md transition hover:bg-[#313e2b]"
+            className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#e3ca94]/55 bg-[#20291c]/90 px-4 py-2 text-xs font-medium text-[#f5eedf] shadow-xl backdrop-blur-md transition hover:bg-[#2d3a27]"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#e4c17a]" />
-            {sleeveOpen ? 'Fold pastry sleeve back' : 'Open the pastry sleeve on the table'}
+            {sleeveOpen ? 'Back to the table view' : 'Open the pastry sleeve'}
           </button>
         </div>
       )}
 
-      {/* === BOTTOM HUMAN WALKTHROUGH & QUICK-SPOT DOCK === */}
+      {/* === BOTTOM WALKTHROUGH DOCK === */}
       <footer
         className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 p-2.5 sm:p-4"
         style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))' }}
       >
-        <div className="pointer-events-auto w-full max-w-3xl rounded-3xl border border-[#e3ca94]/25 bg-[#1e251b]/88 px-3 py-2.5 text-[#f5efe2] shadow-2xl backdrop-blur-md sm:px-4 sm:py-3">
+        <div className="pointer-events-auto w-full max-w-3xl rounded-3xl border border-[#e3ca94]/25 bg-[#1a2017]/84 px-3 py-2.5 text-[#f5efe2] shadow-2xl backdrop-blur-md sm:px-4 sm:py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <span className="font-serif-display truncate text-base font-bold text-[#f7f0e2] sm:text-lg">
-                  {currentStop.label}
+                  {activeScene === 'table' && sleeveOpen
+                    ? 'Inside the Pastry Sleeve'
+                    : currentStop.title}
                 </span>
                 <span className="hidden text-[11px] text-[#b9ae9a] md:inline">
-                  Drag to look · Click/tap floor to walk · Scroll/pinch to step
+                  Drag to look · Pinch or scroll to zoom · Tap pins to step inside
                 </span>
               </div>
               <p className="line-clamp-2 text-xs leading-snug text-[#d4cab7] sm:line-clamp-1">
-                {currentStop.subtitle}
+                {activeScene === 'table' && sleeveOpen
+                  ? 'Warm-ivory cotton paper, debossed apple outside, quiet letterpress inside.'
+                  : currentStop.subtitle}
               </p>
             </div>
 
@@ -512,19 +516,19 @@ export function ShopHUD() {
           </div>
 
           <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {CAMERA_STOPS.map((st) => {
-              const active = activeStop === st.id;
+            {WALKTHROUGH_SCENES.map((st) => {
+              const active = activeScene === st.id;
               return (
                 <button
                   key={st.id}
-                  onClick={() => setStop(st.id)}
+                  onClick={() => setScene(st.id)}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     active
                       ? 'bg-[#e3c384] text-[#1c2318] shadow-xs'
                       : 'bg-white/8 text-[#dfd6c5] hover:bg-white/15'
                   }`}
                 >
-                  {st.label}
+                  {st.shortLabel}
                 </button>
               );
             })}
