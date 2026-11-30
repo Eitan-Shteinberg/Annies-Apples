@@ -4,6 +4,7 @@ import {
   BookOpen,
   CupSoda,
   Info,
+  Leaf,
   Minus,
   Plus,
   RotateCcw,
@@ -12,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BOTANICAL_PRINT_IMAGE,
   SLEEVE_OPEN_IMAGE,
   WALKTHROUGH_SCENES,
   type SceneHotspot,
@@ -125,6 +127,7 @@ export function ImmersivePhotoStage() {
   const setSleeveOpen = useShopStore((s) => s.setSleeveOpen);
   const selectTea = useShopStore((s) => s.selectTea);
   const setTeaFinderOpen = useShopStore((s) => s.setTeaFinderOpen);
+  const setBotanicalOpen = useShopStore((s) => s.setBotanicalOpen);
   const setMenuOpen = useShopStore((s) => s.setMenuOpen);
   const setAudioOpen = useShopStore((s) => s.setAudioOpen);
 
@@ -168,9 +171,9 @@ export function ImmersivePhotoStage() {
   const pinchStartZoom = useRef(1.06);
   const lastShownImageRef = useRef(currentImage);
 
-  // Preload all 7 crisp JPEGs silently right after mount for instant zero-lag transitions
+  // Preload all crisp JPEGs silently right after mount for instant zero-lag transitions
   useEffect(() => {
-    const urls = [...WALKTHROUGH_SCENES.map((s) => s.image), SLEEVE_OPEN_IMAGE];
+    const urls = [...WALKTHROUGH_SCENES.map((s) => s.image), SLEEVE_OPEN_IMAGE, BOTANICAL_PRINT_IMAGE];
     urls.forEach((src) => {
       const img = new Image();
       img.src = src;
@@ -391,6 +394,8 @@ export function ImmersivePhotoStage() {
       selectTea(h.teaId);
     } else if (h.kind === 'finder') {
       setTeaFinderOpen(true);
+    } else if (h.kind === 'botanical') {
+      setBotanicalOpen(true);
     } else if (h.kind === 'menu') {
       setMenuOpen(true);
     } else if (h.kind === 'audio') {
@@ -498,6 +503,7 @@ export function ImmersivePhotoStage() {
                 >
                   {isWalk && <ArrowRight className="h-3 w-3" />}
                   {(isSleeve || h.kind === 'finder') && <Sparkles className="h-3 w-3" />}
+                  {h.kind === 'botanical' && <Leaf className="h-3 w-3" />}
                   {(h.kind === 'tea' || h.kind === 'pour') && <CupSoda className="h-3 w-3" />}
                   {h.kind === 'menu' && <BookOpen className="h-3 w-3" />}
                   {h.kind === 'audio' && <Volume2 className="h-3 w-3" />}

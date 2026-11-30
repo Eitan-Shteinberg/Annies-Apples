@@ -177,7 +177,7 @@ export interface SceneHotspot {
   id: string;
   x: number;
   y: number;
-  kind: 'walk' | 'story' | 'tea' | 'menu' | 'audio' | 'sleeve' | 'finder' | 'pour';
+  kind: 'walk' | 'story' | 'tea' | 'menu' | 'audio' | 'sleeve' | 'finder' | 'pour' | 'botanical';
   label: string;
   targetScene?: SceneStopId;
   teaId?: string;
@@ -279,6 +279,7 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
       },
       { id: 'i-bake', x: 55, y: 66, kind: 'walk', label: 'Peek into Bake Station', targetScene: 'waiting' },
       { id: 'i-table', x: 24, y: 60, kind: 'walk', label: 'Sit by the Window', targetScene: 'table' },
+      { id: 'i-botanical', x: 24, y: 36, kind: 'botanical', label: 'Artemisia annua · Print' },
       { id: 'i-radio', x: 39, y: 31, kind: 'audio', label: 'Shop Soundscape' },
       { id: 'i-aroma', x: 94, y: 67, kind: 'tea', teaId: 'green-verbena', label: 'Smell the Apple Teas' },
     ],
@@ -420,3 +421,4 @@ export const WALKTHROUGH_SCENES: WalkthroughScene[] = [
 ];
 
 export const SLEEVE_OPEN_IMAGE = './scenes/scene-sleeve-open.jpg';
+export const BOTANICAL_PRINT_IMAGE = './scenes/botanical-sweet-annie.jpg';

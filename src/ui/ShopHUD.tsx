@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import {
   APPLE_TEAS,
+  BOTANICAL_PRINT_IMAGE,
   MODEST_COFFEE_MENU,
   PASTRY_INFO,
   WALKTHROUGH_SCENES,
@@ -27,6 +28,8 @@ export function InspectModals() {
   const selectTea = useShopStore((s) => s.selectTea);
   const teaFinderOpen = useShopStore((s) => s.teaFinderOpen);
   const setTeaFinderOpen = useShopStore((s) => s.setTeaFinderOpen);
+  const botanicalOpen = useShopStore((s) => s.botanicalOpen);
+  const setBotanicalOpen = useShopStore((s) => s.setBotanicalOpen);
   const setHighlightedTeaId = useShopStore((s) => s.setHighlightedTeaId);
   const setScene = useShopStore((s) => s.setScene);
   const menuOpen = useShopStore((s) => s.menuOpen);
@@ -53,11 +56,12 @@ export function InspectModals() {
         setMenuOpen(false);
         setAudioOpen(false);
         setTeaFinderOpen(false);
+        setBotanicalOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectTea, setMenuOpen, setAudioOpen, setTeaFinderOpen]);
+  }, [selectTea, setMenuOpen, setAudioOpen, setTeaFinderOpen, setBotanicalOpen]);
 
   // Match the barista's 2-question recommendation cleanly across our 7 unique apple teas
   const recommendedTea = (() => {
@@ -326,6 +330,9 @@ export function InspectModals() {
                   </span>
                 ))}
               </div>
+              <p className="font-serif-display mt-4 border-t border-[#2d3a27]/10 pt-3 text-center text-base italic text-[#3a4733]">
+                Not every apple is meant to be sweet.
+              </p>
             </div>
           </div>
         </div>
@@ -383,7 +390,7 @@ export function InspectModals() {
                 { key: 'fanVol' as const, label: 'Soft window fan hum', val: fanVol },
                 { key: 'streetVol' as const, label: 'Rothschild breeze & birdsong', val: streetVol },
                 { key: 'ceramicVol' as const, label: 'Ceramic cup & saucer clinks', val: ceramicVol },
-                { key: 'guitarVol' as const, label: 'Original acoustic guitar ambience', val: guitarVol },
+                { key: 'guitarVol' as const, label: 'Indie-folk fingerpicking guitar (Pixabay)', val: guitarVol },
               ].map((s) => (
                 <label key={s.key} className="block">
                   <div className="mb-1 flex justify-between text-[#ded5c5]">
@@ -435,7 +442,7 @@ export function InspectModals() {
             </div>
 
             <p className="mt-2 text-xs text-[#5d5345]">
-              “Not sure where to start? Tell me what feels right this afternoon and I’ll pour you a tiny taste.”
+              “Not every apple is meant to be sweet. Tell me what feels right this afternoon and I’ll pour you a tiny taste.”
             </p>
 
             {/* Step 1: Flavor Mood */}
@@ -539,6 +546,48 @@ export function InspectModals() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* === 5. FRAMED BOTANICAL PRINT LIGHTBOX: ARTEMISIA ANNUA ("SWEET ANNIE") === */}
+      {botanicalOpen && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs sm:p-6"
+          onClick={() => setBotanicalOpen(false)}
+        >
+          <div
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#e2c68e]/35 bg-[#f6efe0] text-[#222b1e] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setBotanicalOpen(false)}
+              aria-label="Close botanical print"
+              className="absolute top-3 right-3 z-10 rounded-full bg-[#1e261a]/75 p-2 text-[#f6efe0] backdrop-blur-md transition hover:bg-[#1e261a]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <img
+              src={BOTANICAL_PRINT_IMAGE}
+              alt="Framed vintage botanical print of Artemisia annua"
+              className="max-h-[58dvh] w-full object-cover"
+            />
+            <div className="space-y-2 p-5">
+              <p className="text-[11px] font-bold tracking-[0.18em] text-[#8b3e2f] uppercase">
+                ON THE WALL · BOTANICAL TRIVIA
+              </p>
+              <h3 className="font-serif-display text-2xl font-bold italic text-[#1f281b]">
+                Artemisia annua <span className="not-italic font-medium text-[#5e5242]">(“Sweet Annie”)</span>
+              </h3>
+              <p className="text-xs leading-relaxed text-[#4b4338]">
+                Despite its gentle common name, <em>Artemisia annua</em> (Sweet Wormwood) is a wild, fierce,
+                fragrant medicinal herb—famous as the source of Nobel Prize–winning artemisinin—and is
+                unapologetically sharp, herbal, and <strong>not sweet</strong>.
+              </p>
+              <p className="font-serif-display pt-1 text-sm italic text-[#36442f]">
+                Not every apple is meant to be sweet.
+              </p>
+            </div>
           </div>
         </div>
       )}

@@ -23,15 +23,14 @@ class ShopSoundscape {
   private fanGain: GainNode | null = null;
   private streetGain: GainNode | null = null;
   private ceramicGain: GainNode | null = null;
-  private guitarGain: GainNode | null = null;
   private fxGain: GainNode | null = null;
+  private guitarEl: HTMLAudioElement | null = null;
+  private guitarFadeTimer: number | null = null;
   private running = false;
   private birdTimer: number | null = null;
   private ceramicTimer: number | null = null;
-  private guitarTimer: number | null = null;
-  private guitarStep = 0;
   private activeScene: SceneStopId = 'corner';
-  private baseVols = { fanVol: 0.45, streetVol: 0.52, ceramicVol: 0.45, guitarVol: 0.42 };
+  private baseVols = { fanVol: 0.45, streetVol: 0.52, ceramicVol: 0.45, guitarVol: 0.48 };
 
   private createNoiseBuffer(ctx: AudioContext, seconds = 4, brown = false): AudioBuffer {
     const length = Math.floor(ctx.sampleRate * seconds);
@@ -128,11 +127,14 @@ class ShopSoundscape {
     ceramicGain.connect(master);
     this.ceramicGain = ceramicGain;
 
-    // 4. Optional original warm fingerpicked nylon-guitar afternoon ambience (original chord loop)
-    const guitarGain = ctx.createGain();
-    guitarGain.gain.value = vols.guitarVol * 0.2;
-    guitarGain.connect(master);
-    this.guitarGain = guitarGain;
+    // 4. Real recorded Pixabay Music indie-folk fingerpicking acoustic guitar MP3 (works reliably on iOS Safari & desktop!)
+    if (!this.guitarEl) {
+      const el = new Audio('./audio/indie-folk-guitar.mp3');
+      el.loop = true;
+      el.preload = 'auto';
+      el.volume = 0;
+      this.guitarEl = el;
+    }
 
     // 5. Tactile interaction effects bus (tea pour, porcelain clink, cotton sleeve unfold)
     const fxGain = ctx.createGain();
@@ -141,13 +143,18 @@ class ShopSoundscape {
     this.fxGain = fxGain;
 
     this.baseVols = { ...vols };
-    this.applySceneMix(0.05);
+    this.applySceneMix(0.25);
 
     this.running = true;
     this.scheduleBird();
     this.scheduleCeramic();
-    this.scheduleGuitar();
-    return ctx.state === 'running';
+
+    // Attempt autoplay of recorded guitar; if browser blocks before first gesture, tryResume() unlocks it seamlessly
+    this.guitarEl.play().catch(() => {
+      // Waiting for first user tap/click
+    });
+
+    return ctx.state === 'running' && !this.guitarEl.paused;
   }
 
   public setScene(scene: SceneStopId) {
@@ -155,14 +162,42 @@ class ShopSoundscape {
     this.applySceneMix(0.75);
   }
 
-  private applySceneMix(rampSeconds: number) {
-    if (!this.ctx) return;
-    const t = this.ctx.currentTime;
+  private getTargetGuitarVolume(): number {
     const m = SCENE_MIX[this.activeScene] ?? SCENE_MIX.corner;
-    this.fanGain?.gain.setTargetAtTime(this.baseVols.fanVol * 0.25 * m.fan, t, rampSeconds);
-    this.streetGain?.gain.setTargetAtTime(this.baseVols.streetVol * 0.24 * m.street, t, rampSeconds);
-    this.ceramicGain?.gain.setTargetAtTime(this.baseVols.ceramicVol * 0.22 * m.ceramic, t, rampSeconds);
-    this.guitarGain?.gain.setTargetAtTime(this.baseVols.guitarVol * 0.21 * m.guitar, t, rampSeconds);
+    return Math.max(0, Math.min(1, this.baseVols.guitarVol * 0.42 * m.guitar));
+  }
+
+  private rampGuitarVolume(durationMs: number) {
+    if (!this.guitarEl) return;
+    if (this.guitarFadeTimer !== null) clearInterval(this.guitarFadeTimer);
+    const target = this.getTargetGuitarVolume();
+    const start = this.guitarEl.volume;
+    const steps = Math.max(1, Math.round(durationMs / 40));
+    let step = 0;
+    this.guitarFadeTimer = window.setInterval(() => {
+      step++;
+      if (!this.guitarEl) {
+        if (this.guitarFadeTimer !== null) clearInterval(this.guitarFadeTimer);
+        return;
+      }
+      const p = Math.min(1, step / steps);
+      this.guitarEl.volume = Math.max(0, Math.min(1, start + (target - start) * p));
+      if (p >= 1 && this.guitarFadeTimer !== null) {
+        clearInterval(this.guitarFadeTimer);
+        this.guitarFadeTimer = null;
+      }
+    }, 40);
+  }
+
+  private applySceneMix(rampSeconds: number) {
+    const m = SCENE_MIX[this.activeScene] ?? SCENE_MIX.corner;
+    if (this.ctx) {
+      const t = this.ctx.currentTime;
+      this.fanGain?.gain.setTargetAtTime(this.baseVols.fanVol * 0.25 * m.fan, t, rampSeconds);
+      this.streetGain?.gain.setTargetAtTime(this.baseVols.streetVol * 0.24 * m.street, t, rampSeconds);
+      this.ceramicGain?.gain.setTargetAtTime(this.baseVols.ceramicVol * 0.22 * m.ceramic, t, rampSeconds);
+    }
+    this.rampGuitarVolume(Math.max(160, rampSeconds * 900));
   }
 
   /** Soft warm tea pouring into ceramic cup followed by a delicate saucer clink */
@@ -219,19 +254,32 @@ class ShopSoundscape {
   }
 
   public async tryResume(): Promise<boolean> {
-    if (!this.ctx) return false;
-    if (this.ctx.state === 'suspended') {
+    let ctxOk = false;
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') {
+        try {
+          await this.ctx.resume();
+        } catch {
+          ctxOk = false;
+        }
+      }
+      ctxOk = this.ctx.state === 'running';
+    }
+    let guitarOk = true;
+    if (this.guitarEl && this.guitarEl.paused) {
       try {
-        await this.ctx.resume();
+        await this.guitarEl.play();
+        this.rampGuitarVolume(650);
+        guitarOk = true;
       } catch {
-        return false;
+        guitarOk = false;
       }
     }
-    return this.ctx.state === 'running';
+    return ctxOk && guitarOk;
   }
 
   public isRunning(): boolean {
-    return this.running && this.ctx?.state === 'running';
+    return this.running && this.ctx?.state === 'running' && !(this.guitarEl?.paused ?? false);
   }
 
   private scheduleBird() {
@@ -298,62 +346,6 @@ class ShopSoundscape {
     });
   }
 
-  private scheduleGuitar() {
-    if (!this.running) return;
-    // Original, calm afternoon fingerpicking arpeggio (Dmaj9 -> Bm7 -> Gmaj7 -> A6)
-    const chords = [
-      [146.83, 220.0, 293.66, 369.99, 329.63, 293.66], // Dmaj9
-      [123.47, 185.0, 246.94, 293.66, 369.99, 246.94], // Bm7
-      [98.0, 196.0, 246.94, 369.99, 293.66, 246.94], // Gmaj7
-      [110.0, 220.0, 277.18, 329.63, 369.99, 277.18], // A6
-    ];
-    const bar = Math.floor(this.guitarStep / 6) % chords.length;
-    const noteIdx = this.guitarStep % 6;
-    const freq = chords[bar][noteIdx];
-    this.guitarStep++;
-
-    this.playWarmPluck(freq);
-
-    const stepMs = 460 + (noteIdx === 5 ? 90 : 0);
-    this.guitarTimer = window.setTimeout(() => this.scheduleGuitar(), stepMs);
-  }
-
-  private playWarmPluck(freq: number) {
-    if (!this.ctx || !this.guitarGain || this.ctx.state !== 'running') return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const osc2 = this.ctx.createOscillator();
-    const filter = this.ctx.createBiquadFilter();
-    const env = this.ctx.createGain();
-
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(freq * 2, now);
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1400, now);
-    filter.frequency.exponentialRampToValueAtTime(340, now + 0.85);
-
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.22, now + 0.014);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
-
-    const h2Gain = this.ctx.createGain();
-    h2Gain.gain.value = 0.28;
-
-    osc.connect(filter);
-    osc2.connect(h2Gain);
-    h2Gain.connect(filter);
-    filter.connect(env);
-    env.connect(this.guitarGain);
-
-    osc.start(now);
-    osc2.start(now);
-    osc.stop(now + 1.4);
-    osc2.stop(now + 1.4);
-  }
-
   public setVolumes(vols: { fanVol: number; streetVol: number; ceramicVol: number; guitarVol: number }) {
     this.baseVols = { ...vols };
     this.applySceneMix(0.15);
@@ -363,10 +355,15 @@ class ShopSoundscape {
     this.running = false;
     if (this.birdTimer !== null) clearTimeout(this.birdTimer);
     if (this.ceramicTimer !== null) clearTimeout(this.ceramicTimer);
-    if (this.guitarTimer !== null) clearTimeout(this.guitarTimer);
+    if (this.guitarFadeTimer !== null) clearInterval(this.guitarFadeTimer);
     this.birdTimer = null;
     this.ceramicTimer = null;
-    this.guitarTimer = null;
+    this.guitarFadeTimer = null;
+
+    if (this.guitarEl) {
+      this.guitarEl.pause();
+      this.guitarEl.volume = 0;
+    }
 
     if (this.ctx) {
       const c = this.ctx;
@@ -376,7 +373,6 @@ class ShopSoundscape {
     this.fanGain = null;
     this.streetGain = null;
     this.ceramicGain = null;
-    this.guitarGain = null;
     this.fxGain = null;
   }
 }
