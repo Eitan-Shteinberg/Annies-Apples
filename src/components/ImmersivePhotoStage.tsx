@@ -226,9 +226,9 @@ export function ImmersivePhotoStage() {
     setZoomDisplay(z);
 
     // Center initial pan around scene's focal point (0..1)
-    // On the unfolded pastry sleeve, center right on "Sweet is optional." + the cut crescent beside it!
-    const fx = activeSceneId === 'table' && sleeveOpen ? 0.32 : scene.initialFocus[0];
-    const fy = activeSceneId === 'table' && sleeveOpen ? 0.45 : scene.initialFocus[1];
+    // On the unfolded pastry sleeve, center cleanly on "Sweet is optional." (x=18..34%) so even narrow phones show the full line!
+    const fx = activeSceneId === 'table' && sleeveOpen ? 0.24 : scene.initialFocus[0];
+    const fy = activeSceneId === 'table' && sleeveOpen ? 0.46 : scene.initialFocus[1];
     const desiredX = (0.5 - fx) * baseSize.w * z;
     const desiredY = (0.5 - fy) * baseSize.h * z;
     const clamped = clampPan(desiredX, desiredY, z);
